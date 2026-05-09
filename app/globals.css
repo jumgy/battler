@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #090b12;
+  --foreground: #f4f5f7;
+  --muted: #9ca6bf;
+  --win: #3ac377;
+  --lose: #ff6f8f;
 }
 
 @theme inline {
@@ -12,15 +15,328 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.phase-battle {
+  padding-top: 16px;
+  padding-bottom: 24px;
+}
+
+.phase-battle .hero {
+  display: none;
+}
+
+.hero h1 {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.hero p {
+  margin-top: 4px;
+}
+
+.meta-line {
+  margin-top: 12px;
+  display: grid;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.panel {
+  margin-top: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.muted {
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.draft-section {
+  margin-top: 18px;
+}
+
+.draft-section h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.offer-grid {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  align-items: start;
+}
+
+.card-tile-wrap {
+  width: 100%;
+}
+
+.card-tile {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+}
+
+.card-tile:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.card-hidden {
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+}
+
+.card-image {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.order-horizontal {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.simple-btn {
+  margin-top: 14px;
+  border: 0;
+  background: #283355;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.simple-btn:hover {
+  background: #344577;
+}
+
+.scoreline {
+  margin-top: 10px;
+  display: flex;
+  gap: 16px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.battle-root .scoreline {
+  font-size: 1.25rem;
+}
+
+.battle-rounds {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+  font-size: 1.05rem;
+}
+
+.battle-rounds--inline {
+  margin: 10px 0 14px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #2a3148;
+}
+
+.battle-row {
+  opacity: 0.9;
+}
+
+.battle-row.revealed {
+  opacity: 1;
+  animation: reveal 340ms ease;
+}
+
+.battle-vs {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.battle-board {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.battle-row-title {
+  margin: 6px 0 4px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.battle-lane {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.8vw, 20px);
+  width: 100%;
+  align-items: center;
+}
+
+/*
+ * Battle cards: fixed frame 320:450, Image fill + object-fit contain — full art visible, no crop.
+ */
+.battle-root {
+  --battle-card-w: min(160px, 28vw);
+}
+
+@media (max-height: 640px) {
+  .battle-root {
+    --battle-card-w: min(120px, 24vw);
+  }
+}
+
+.battle-slot {
+  min-width: 0;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.battle-root .battle-lane .card-tile-wrap {
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.battle-root .battle-lane .card-tile--contain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.battle-root .battle-card-frame {
+  position: relative;
+  display: block;
+  width: var(--battle-card-w);
+  max-width: 100%;
+  aspect-ratio: 320 / 450;
+}
+
+.battle-root .battle-card-image {
+  object-fit: contain !important;
+}
+
+.battle-root .battle-card-frame--placeholder {
+  display: grid !important;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: clamp(0.7rem, 2.2vmin, 1rem);
+}
+
+.battle-center {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  width: 100%;
+  margin: 6px 0;
+}
+
+.battle-root h2 {
+  font-size: 1.45rem;
+}
+
+.battle-root .muted {
+  font-size: 1rem;
+}
+
+.battle-slot--pulse {
+  animation: battlePulse 520ms ease-in-out;
+}
+
+@keyframes battlePulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.versus {
+  text-align: center;
+  font-weight: 700;
+  color: #c8d0f7;
+}
+
+.round-outcome {
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.round-outcome.player {
+  color: var(--win);
+}
+
+.round-outcome.ai {
+  color: var(--lose);
+}
+
+.round-outcome.draw {
+  color: #e8cf67;
+}
+
+.result-score {
+  margin-top: 10px;
+  font-size: 1.1rem;
+}
+
+@keyframes reveal {
+  from {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1180px) {
+  .offer-grid,
+  .order-horizontal {
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .battle-lane {
+    gap: 6px;
+  }
 }
